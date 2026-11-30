@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenView: Empowering MLLMs with Out-of-view VQA</title>
 <meta name="description" content="OpenView synthesizes out-of-view VQA data from panoramic imagery to empower MLLMs with reasoning beyond the visible frame.">
+<!-- Share preview -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="OpenView: Empowering MLLMs with Out-of-view VQA">
+<meta property="og:description" content="Out-of-view VQA synthesized from panoramas: OpenView-Dataset (158k VQAs) and OpenView-Bench (1,155 human-verified VQAs). NeurIPS 2026.">
+<meta property="og:image" content="https://openview-2026.github.io/assets/figures/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" as="image" href="assets/quiz/bench_nature/pano_tex.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/quiz/bench_nature/view.jpg">
 <style>
   :root{
     --ink:#161c26; --sub:#5d6674; --line:#e4e8ef; --bg:#ffffff; --soft:#f5f7fb;
@@ -17,7 +26,7 @@
     --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth;scroll-padding-top:70px;color-scheme:light}
+  html{scroll-behavior:smooth;scroll-padding-top:70px;color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.65;font-size:16.5px;-webkit-font-smoothing:antialiased}
   .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
   .wrap.narrow{max-width:820px}
@@ -31,7 +40,7 @@
   .sub{color:var(--sub)}
   .lead{color:var(--sub);text-align:center;max-width:720px;margin:0 auto 26px;font-size:1rem}
   .lead.wide{max-width:940px;text-wrap:balance}
-  img{max-width:100%;display:block}
+  img{max-width:100%;height:auto;display:block}
   .center{text-align:center}
   .figcap{font-size:.88rem;color:var(--sub);margin-top:10px;text-align:center;max-width:870px;margin-left:auto;margin-right:auto;text-wrap:balance}
   .altband{background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -43,24 +52,28 @@
   nav .inner{max-width:1000px;margin:0 auto;padding:7px 22px;display:flex;flex-wrap:wrap;
              align-items:center;justify-content:center;gap:6px 20px;min-height:50px}
   nav .brand{font-family:var(--serif);font-weight:700;letter-spacing:.01em;margin-right:auto;color:var(--ink);text-decoration:none;font-size:1rem}
-  nav a{color:var(--sub);text-decoration:none;font-size:.88rem;white-space:nowrap}
+  nav a{color:var(--sub);text-decoration:none;font-size:.88rem;white-space:nowrap;padding:4px 0}
   nav a:hover{color:var(--ink)}
+  nav a.active{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent2)}
   @media(max-width:700px){
-    nav .inner{padding:6px 12px;gap:4px 14px;min-height:46px}
-    nav .brand{margin-right:0;flex-basis:100%;text-align:center;font-size:.95rem}
-    nav a{font-size:.8rem}
+    nav .inner{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;
+               padding:0 14px;gap:18px;min-height:44px;-webkit-overflow-scrolling:touch}
+    nav .inner::-webkit-scrollbar{display:none}
+    nav .brand{margin-right:4px;flex:none;font-size:.95rem}
+    nav a{font-size:.84rem;padding:12px 0;flex:none}
   }
-  @media(max-width:360px){nav .brand{display:none}}
 
   /* ---- hero ---- */
   header{padding:54px 0 30px;background:
       radial-gradient(900px 300px at 50% -60px, #edf3fb 0%, rgba(255,255,255,0) 70%),
       linear-gradient(#fcfdff,#fff)}
-  .eyebrow{text-align:center;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:12px}
+  .eyebrow{text-align:center;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:12px;
+           display:flex;flex-wrap:wrap;justify-content:center;gap:2px 1.6em}
+  @media(max-width:620px){.eyebrow{flex-direction:column;align-items:center}}
   h1 .nm{color:var(--accent2)}
   @media(max-width:720px){br.wide{display:none}}
   .authors{margin-top:26px;text-align:center}
-  .authors .names{font-size:1.18rem;line-height:1.8;margin-bottom:8px}
+  .authors .names{font-size:1.18rem;line-height:1.8;margin-bottom:8px;text-wrap:balance}
   .authors .names a{color:var(--ink);text-decoration:none}
   .authors sup{font-size:.68em;color:var(--sub);padding-left:1px}
   .affil{color:var(--sub);font-size:1.02rem;margin-bottom:0}
@@ -120,7 +133,7 @@
   @media(max-width:760px){
     .quiz-tabs{gap:6px;margin-bottom:16px}
     .quiz-tabs .brk{display:none}
-    .qtab{padding:4px 12px;font-size:.8rem}
+    .qtab{padding:9px 15px;font-size:.84rem;min-height:40px}
   }
   .qtab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 15px;font-size:.84rem;cursor:pointer;color:var(--sub);transition:.14s;font-family:inherit}
   .qtab:hover{border-color:#b9c2d0}
@@ -141,7 +154,8 @@
     /* 手机: 答题后槽位本身展开到整行宽, 题目卡随之下移, 而不是被全景盖住 */
     #qzLeft,.view-slot{transition:width 2.2s cubic-bezier(.65,0,.35,1),height 2.2s cubic-bezier(.65,0,.35,1)}   /* ≈ openStage 的 easeInOutCubic */
     .hint{white-space:normal;max-width:100%}
-    #qzCanvas{touch-action:pan-y}}
+    #qzCanvas{touch-action:pan-y pinch-zoom}
+    #qzCanvas.free{touch-action:none}}
   .view-slot{border-radius:12px;background:var(--soft)}
   .hint{font-size:.8rem;color:var(--sub);margin:10px auto 0;text-align:center;width:fit-content;white-space:nowrap;
     pointer-events:auto;background:rgba(255,255,255,.78);backdrop-filter:blur(4px);border-radius:8px;padding:2px 12px;
@@ -194,6 +208,25 @@
   .cells > div > .figcap{margin-top:12px}
   @media(max-width:760px){.benchrow{grid-template-columns:minmax(0,1fr)}}
 
+  /* .desk: blocks that keep the desktop layout on phones and are scaled down as a whole (see fitDesk) */
+  .desk .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .desk .stats:has(.metric){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .desk .grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .desk .grid3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:880px}
+  .desk .benchrow{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+  .desk .tblwrap{overflow-x:visible}
+  .desk{overflow:hidden;max-width:100%}
+  .desk-in{transform-origin:0 0;display:flow-root}
+
+  .abs{text-align:justify}
+  @media(max-width:700px){.abs{text-align:left}}
+  .nb{white-space:nowrap}   /* hyphenated names and terms never split across lines */
+  /* line breaking: headings and short centred texts are balanced; paragraphs avoid a lone last word.
+     Chrome only balances up to 6 lines, so on phones the longer centred texts use "pretty" instead. */
+  h2,h3,.kicker,.hint,figcaption,.fmt figcaption{text-wrap:balance}
+  p,li,.qtext,.opt span,.card p,.metric p{text-wrap:pretty}
+  @media(max-width:700px){.lead,.lead.wide,.figcap{text-wrap:pretty}}
+
   /* ---- tables ---- */
   .tblwrap{overflow-x:auto;margin-top:6px;-webkit-overflow-scrolling:touch}
   table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:620px;background:#fff}
@@ -230,7 +263,7 @@
   .fig4{display:grid;grid-template-columns:minmax(0,2.23fr) minmax(0,2.73fr);gap:26px;align-items:start}
   .fig4 figure{margin:0}
   .fig4 img{width:100%}
-  @media(max-width:760px){.fig4{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:760px){.fig4{grid-template-columns:minmax(0,1fr)}.fig4 .lr{display:none}}   /* stacked: no Left/Right */
   table.t2{min-width:820px}
   .bl{background:#dcedf9 !important}
   .gy{background:#e8e9ec !important}
@@ -241,7 +274,7 @@
 
   /* ---- compare slider ---- */
   .cmp-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
-  .cmp{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);box-shadow:0 6px 22px rgba(22,28,38,.1);user-select:none;touch-action:none;cursor:ew-resize}
+  .cmp{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);box-shadow:0 6px 22px rgba(22,28,38,.1);user-select:none;touch-action:pinch-zoom;cursor:ew-resize}
   .cmp img{width:100%;display:block;pointer-events:none}
   .cmp .top{position:absolute;inset:0;overflow:hidden}
   .cmp .top img{position:absolute;inset:0;height:100%;width:auto;max-width:none}
@@ -252,7 +285,9 @@
 
   /* ---- bibtex ---- */
   pre.bib{background:#111826;color:#dbe4f3;border-radius:var(--radius);padding:20px 24px;font-size:.84rem;overflow-x:auto;line-height:1.55;font-family:var(--mono)}
-  .copybtn{float:right;background:#2a3550;color:#fff;border:none;border-radius:8px;padding:4px 12px;font-size:.78rem;cursor:pointer;font-family:inherit}
+  .bibbox{position:relative}
+  .bibbox pre.bib{padding-right:84px}
+  .copybtn{position:absolute;top:12px;right:12px;z-index:1;background:#2a3550;color:#fff;border:none;border-radius:8px;padding:4px 12px;font-size:.78rem;cursor:pointer;font-family:inherit}
   .copybtn:hover{background:#3a4868}
 
   footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--sub);font-size:.86rem;text-align:center}
@@ -276,16 +311,16 @@
 <!-- ============ HERO ============ -->
 <header>
   <div class="wrap">
-    <div class="eyebrow">NeurIPS 2026 · Evaluations &amp; Datasets Track</div>
-    <h1><span class="nm">OpenView</span>: Empowering MLLMs with <br class="wide">Out-of-view VQA</h1>
+    <div class="eyebrow"><span>NeurIPS 2026</span><span>Evaluations &amp; Datasets Track</span></div>
+    <h1><span class="nm">OpenView</span>: Empowering MLLMs with <br class="wide"><span class="nb">Out-of-view</span> VQA</h1>
 
     <div class="authors">
       <p class="names">
-        <a>Qixiang Chen</a><sup>1</sup>,
-        <a>Cheng Zhang</a><sup>1</sup>,
-        <a>Chi-Wing Fu</a><sup>2</sup>,
-        <a>Jingwen Ye</a><sup>1</sup>,
-        <a>Jianfei Cai</a><sup>1</sup>
+        <span class="nb"><a>Qixiang Chen</a><sup>1</sup>,</span>
+        <span class="nb"><a>Cheng Zhang</a><sup>1</sup>,</span>
+        <span class="nb"><a>Chi-Wing Fu</a><sup>2</sup>,</span>
+        <span class="nb"><a>Jingwen Ye</a><sup>1</sup>,</span>
+        <span class="nb"><a>Jianfei Cai</a><sup>1</sup></span>
       </p>
       <p class="affil">
         <span><sup>1</sup>Monash University</span> &nbsp;&nbsp;
@@ -304,10 +339,10 @@
 <!-- ============ TEASER ============ -->
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="teaser"><img src="assets/figures/teaser.jpg" alt="Examples of contextual and directional out-of-view questions, and model performance before and after OpenView training"></div>
-    <p class="figcap">Examples of out-of-view VQA. OpenView synthesizes multi-choice out-of-view VQA data, featuring both
+    <div class="teaser"><img src="assets/figures/teaser.jpg" width="3001" height="1551" alt="Examples of contextual and directional out-of-view questions, and model performance before and after OpenView training"></div>
+    <p class="figcap">Examples of <span class="nb">out-of-view</span> VQA. OpenView synthesizes <span class="nb">multi-choice</span> <span class="nb">out-of-view</span> VQA data, featuring both
       <b style="color:var(--accent)">contextual</b> and <b style="color:var(--accent2)">directional</b> question types.
-      Empowered with OpenView, several MLLMs can largely improve their performance on out-of-view VQA, making their
+      Empowered with OpenView, several MLLMs can largely improve their performance on <span class="nb">out-of-view</span> VQA, making their
       capability closer to human performance.</p>
   </div>
 </section>
@@ -316,16 +351,16 @@
 <section id="abstract" class="altband" style="padding:40px 0">
   <div class="wrap narrow">
     <div class="kicker">Abstract</div>
-    <p style="text-align:justify;margin:0">
+    <p class="abs" style="margin:0">
       Recent multimodal large language models (MLLMs) show great potential in natural image understanding.
-      Yet, they perform well, mainly on reasoning in-view contents within the image frame. This paper presents
-      the first study on out-of-view (OOV) understanding, i.e., the ability to reason about objects, activities,
+      Yet, they perform well, mainly on reasoning <span class="nb">in-view</span> contents within the image frame. This paper presents
+      the first study on <span class="nb">out-of-view</span> (OOV) understanding, i.e., the ability to reason about objects, activities,
       and scenes beyond the visible frame of a perspective view. Our technical contributions are threefold.
-      First, we design <b>OpenView</b>, a four-stage pipeline that leverages panoramic imagery for large-scale
-      and diverse multi-choice VQA synthesis, where full-scene coverage enables flexible view framing while
-      preserving global scene awareness. Second, we curate <b>OpenView-Dataset</b>, a high-quality synthetic
-      dataset from diverse real-world panoramas to empower MLLMs upon supervised fine-tuning. Third, we build
-      <b>OpenView-Bench</b>, a benchmark that jointly measures choice and rationale accuracy for interpretable
+      First, we design <b>OpenView</b>, a <span class="nb">four-stage</span> pipeline that leverages panoramic imagery for <span class="nb">large-scale</span>
+      and diverse <span class="nb">multi-choice</span> VQA synthesis, where <span class="nb">full-scene</span> coverage enables flexible view framing while
+      preserving global scene awareness. Second, we curate <b><span class="nb">OpenView-Dataset</span></b>, a <span class="nb">high-quality</span> synthetic
+      dataset from diverse <span class="nb">real-world</span> panoramas to empower MLLMs upon supervised <span class="nb">fine-tuning.</span> Third, we build
+      <b><span class="nb">OpenView-Bench</span></b>, a benchmark that jointly measures choice and rationale accuracy for interpretable
       and diagnosable evaluation. Experimental results show that despite having a large gap from human performance in
       OOV VQA answer selection, multiple MLLMs, upon empowered by OpenView, can consistently boost their
       performance, uplifted from 48.3% to 62.3% on average.
@@ -337,18 +372,18 @@
 <section id="task">
   <div class="wrap">
     <div class="kicker">Formulation</div>
-    <h2>Out-of-view (OOV) understanding</h2>
+    <h2><span class="nb">Out-of-view</span> (OOV) understanding</h2>
     <p class="lead wide">We introduce a new MLLM understanding task: reasoning about objects, activities, and scenes
       beyond the visible frame of a perspective view. It requires models to integrate visible cues, such as scene
       structure, camera viewpoint, and object appearance, with contextual priors and world knowledge.
       Since multiple hypotheses about unseen regions may be consistent with the observed image, we formulate it as
-      single-view multi-choice VQA, i.e., comparative plausibility reasoning among a small set of candidate hypotheses.</p>
+      <span class="nb">single-view</span> <span class="nb">multi-choice</span> VQA, i.e., comparative plausibility reasoning among a small set of candidate hypotheses.</p>
 
     <div class="fmt">
       <figure>
-        <img src="assets/figures/format_example.jpg" alt="Perspective view of a museum exhibit about tsunamis" loading="lazy" decoding="async">
+        <img src="assets/figures/format_example.jpg" width="1000" height="563" alt="Perspective view of a museum exhibit about tsunamis" loading="lazy" decoding="async">
         <figcaption>Input: a single perspective view<br>
-          <span class="src">An example from OpenView-Dataset; rationales abridged.</span></figcaption>
+          <span class="src">An example from <span class="nb">OpenView-Dataset</span>; rationales abridged.</span></figcaption>
       </figure>
       <div class="fmt-q">
         <span class="qbadge contextual">Contextual · Culture scene</span>
@@ -431,10 +466,10 @@
     <h2>The OpenView pipeline</h2>
     <p class="lead wide">Cropping subviews from ordinary images leaves question design without the full scene context.
       Panoramas instead provide full 180°×360° views of the target environments, enabling flexible
-      view selection while preserving global scene awareness. OpenView is an automatic four-stage pipeline: a
+      view selection while preserving global scene awareness. OpenView is an automatic <span class="nb">four-stage</span> pipeline: a
       <b>data preprocessor</b> for panorama filtering, a <b>visual analyzer</b> for semantic and spatial annotation,
       a <b>proposal generator</b> for constructing VQAs, and a <b>proposal refiner</b> for quality assurance and augmentation.</p>
-    <div class="shot"><img src="assets/figures/pipeline.png" alt="OpenView four-stage pipeline" loading="lazy" decoding="async"></div>
+    <div class="shot"><img src="assets/figures/pipeline.png" width="2936" height="1360" alt="OpenView four-stage pipeline" loading="lazy" decoding="async"></div>
   </div>
 </section>
 
@@ -442,9 +477,10 @@
 <section id="dataset" class="altband">
   <div class="wrap">
     <div class="kicker">Dataset &amp; Benchmark</div>
-    <h2>OpenView-Dataset</h2>
-    <p class="lead wide" style="margin-bottom:0">Generated with the OpenView pipeline, OpenView-Dataset contains over 158k
-      realistic multi-choice OOV VQAs from 16k filtered panoramas, spanning a broad range of real-world scenarios.</p>
+    <h2><span class="nb">OpenView-Dataset</span></h2>
+    <p class="lead wide" style="margin-bottom:0">Generated with the OpenView pipeline, <span class="nb">OpenView-Dataset</span> contains over 158k
+      realistic <span class="nb">multi-choice</span> OOV VQAs from 16k filtered panoramas, spanning a broad range of <span class="nb">real-world</span> scenarios.</p>
+    <div class="desk">
     <div class="stats">
       <div class="stat"><div class="num">158k</div><div class="lab">synthetic OOV VQAs</div></div>
       <div class="stat"><div class="num">16k</div><div class="lab">filtered panoramas</div></div>
@@ -453,34 +489,36 @@
     </div>
     <div class="grid2 cells">
       <div>
-        <img src="assets/figures/ds_sunburst.png" alt="Distribution of the first four words of questions" style="max-width:400px;margin:0 auto" loading="lazy" decoding="async">
+        <img src="assets/figures/ds_sunburst.png" width="2381" height="2379" alt="Distribution of the first four words of questions" style="max-width:400px;margin:0 auto" loading="lazy" decoding="async">
         <p class="figcap">Question patterns exhibit high linguistic consistency, guiding the model to focus on OOV understanding.</p>
       </div>
       <div>
-        <img src="assets/figures/ds_category.png" alt="Scene category distribution across indoor and outdoor environments" loading="lazy" decoding="async">
-        <p class="figcap">Scene category distribution across indoor and outdoor environments, showing broad coverage of real-world scenarios.</p>
+        <img src="assets/figures/ds_category.png" width="2533" height="1208" alt="Scene category distribution across indoor and outdoor environments" loading="lazy" decoding="async">
+        <p class="figcap">Scene category distribution across indoor and outdoor environments, showing broad coverage of <span class="nb">real-world</span> scenarios.</p>
       </div>
     </div>
     <div class="grid2 cells" style="margin-top:22px">
       <div>
-        <img src="assets/figures/ds_options_wc.png" alt="Word cloud of options" loading="lazy" decoding="async">
+        <img src="assets/figures/ds_options_wc.png" width="1561" height="885" alt="Word cloud of options" loading="lazy" decoding="async">
         <p class="figcap">The option word cloud reveals diverse object and scene terms.</p>
       </div>
       <div>
-        <img src="assets/figures/ds_rationales_wc.png" alt="Word cloud of rationales" loading="lazy" decoding="async">
+        <img src="assets/figures/ds_rationales_wc.png" width="1562" height="885" alt="Word cloud of rationales" loading="lazy" decoding="async">
         <p class="figcap">The rationale word cloud highlights recurring reasoning phrases.</p>
       </div>
     </div>
     <div class="grid3" style="margin-top:18px">
-      <img src="assets/figures/ds_len_question.png" alt="Word length distribution of questions" loading="lazy" decoding="async">
-      <img src="assets/figures/ds_len_option.png" alt="Word length distribution of options" loading="lazy" decoding="async">
-      <img src="assets/figures/ds_len_rationale.png" alt="Word length distribution of rationales" loading="lazy" decoding="async">
+      <img src="assets/figures/ds_len_question.png" width="1725" height="908" alt="Word length distribution of questions" loading="lazy" decoding="async">
+      <img src="assets/figures/ds_len_option.png" width="1777" height="894" alt="Word length distribution of options" loading="lazy" decoding="async">
+      <img src="assets/figures/ds_len_rationale.png" width="1721" height="895" alt="Word length distribution of rationales" loading="lazy" decoding="async">
     </div>
     <p class="figcap">Word length distributions for questions, options, and rationales.</p>
+    </div>
 
-    <h2 style="margin-top:56px">OpenView-Bench</h2>
-    <p class="lead wide" style="margin-bottom:0">A manually-verified benchmark curated from panoramas explicitly excluded
-      from training, comprising 1,155 high-quality OOV VQAs with balanced task difficulty, scene coverage and answer distribution.</p>
+    <h2 style="margin-top:56px"><span class="nb">OpenView-Bench</span></h2>
+    <p class="lead wide" style="margin-bottom:0">A <span class="nb">manually-verified</span> benchmark curated from panoramas explicitly excluded
+      from training, comprising 1,155 <span class="nb">high-quality</span> OOV VQAs with balanced task difficulty, scene coverage and answer distribution.</p>
+    <div class="desk">
     <div class="stats">
       <div class="stat"><div class="num">1,155</div><div class="lab">manually verified VQAs</div></div>
       <div class="stat"><div class="num">77</div><div class="lab">panoramas, 7 per<br>scene category</div></div>
@@ -489,13 +527,14 @@
     </div>
     <div class="benchrow cells">
       <div>
-        <img src="assets/figures/bench_category.png" alt="Distribution of scene categories across VQAs in OpenView-Bench" loading="lazy" decoding="async">
-        <p class="figcap">Distribution of scene categories across VQAs in OpenView-Bench.</p>
+        <img src="assets/figures/bench_category.png" width="2759" height="955" alt="Distribution of scene categories across VQAs in OpenView-Bench" loading="lazy" decoding="async">
+        <p class="figcap">Distribution of scene categories across VQAs in <span class="nb">OpenView-Bench.</span></p>
       </div>
       <div>
-        <img src="assets/figures/bench_answers.png" alt="Distribution of correct answers across the five options" loading="lazy" decoding="async">
+        <img src="assets/figures/bench_answers.png" width="1380" height="810" alt="Distribution of correct answers across the five options" loading="lazy" decoding="async">
         <p class="figcap">Answer distribution across the five options.</p>
       </div>
+    </div>
     </div>
   </div>
 </section>
@@ -504,16 +543,17 @@
 <section id="results">
   <div class="wrap">
     <div class="kicker">Results</div>
-    <h2>Evaluation on OpenView-Bench</h2>
+    <h2>Evaluation on <span class="nb">OpenView-Bench</span></h2>
     <p class="lead wide">A substantial gap is evident between humans and MLLMs. While humans surpass 83% choice accuracy
       across both task types, model accuracies still fall short of this level. Considering rationale evaluation
       reveals a lower joint accuracy, particularly in directional tasks.</p>
 
+    <div class="desk">
     <div class="stats" style="margin-top:0">
       <div class="stat metric"><h3>Choice accuracy</h3>
-        <p>The proportion of correctly-selected options among all the questions.</p></div>
+        <p>The proportion of <span class="nb">correctly-selected</span> options among all the questions.</p></div>
       <div class="stat metric"><h3>Rationale accuracy</h3>
-        <p>The reliability of the model in justifying the correctly-chosen answers through reasonable option-wise explanations, judged by GPT5-mini against human-revised rationales.</p></div>
+        <p>The reliability of the model in justifying the <span class="nb">correctly-chosen</span> answers through reasonable <span class="nb">option-wise</span> explanations, judged by <span class="nb">GPT5-mini</span> against <span class="nb">human-revised</span> rationales.</p></div>
       <div class="stat metric"><h3>Joint accuracy</h3>
         <p>The proportion of questions for which both the selected answer and its rationale are correct.</p></div>
     </div>
@@ -528,48 +568,49 @@
             <th class="gs">Choice</th><th>Rationale</th><th class="j">Joint</th></tr>
         </thead>
         <tbody>
-          <tr class="human"><td>Human-level</td><td>–</td><td class="gs">83.02</td><td>–</td><td class="j">–</td><td class="gs">89.58</td><td>–</td><td class="j">–</td><td class="gs">86.00</td><td>–</td><td class="j">–</td></tr>
-          <tr class="ref"><td>GPT-4o<sup>†</sup></td><td>–</td><td class="gs">64.14</td><td>–</td><td class="j">–</td><td class="gs">41.74</td><td>–</td><td class="j">–</td><td class="gs">52.99</td><td>–</td><td class="j">–</td></tr>
-          <tr class="ref"><td>GPT-5<sup>†</sup></td><td>–</td><td class="gs">63.79</td><td>–</td><td class="j">–</td><td class="gs">44.52</td><td>–</td><td class="j">–</td><td class="gs">54.20</td><td>–</td><td class="j">–</td></tr>
+          <tr class="human"><td><span class="nb">Human-level</span></td><td>–</td><td class="gs">83.02</td><td>–</td><td class="j">–</td><td class="gs">89.58</td><td>–</td><td class="j">–</td><td class="gs">86.00</td><td>–</td><td class="j">–</td></tr>
+          <tr class="ref"><td><span class="nb">GPT-4o</span><sup>†</sup></td><td>–</td><td class="gs">64.14</td><td>–</td><td class="j">–</td><td class="gs">41.74</td><td>–</td><td class="j">–</td><td class="gs">52.99</td><td>–</td><td class="j">–</td></tr>
+          <tr class="ref"><td><span class="nb">GPT-5</span><sup>†</sup></td><td>–</td><td class="gs">63.79</td><td>–</td><td class="j">–</td><td class="gs">44.52</td><td>–</td><td class="j">–</td><td class="gs">54.20</td><td>–</td><td class="j">–</td></tr>
           <tr class="grp"><td colspan="11">Proprietary models</td></tr>
-          <tr><td>GPT-4o-mini</td><td>9</td><td class="gs">63.10</td><td>93.99</td><td class="j">59.31</td><td class="gs">48.35</td><td>87.05</td><td class="j">42.09</td><td class="gs">55.76</td><td>90.99</td><td class="j">50.74</td></tr>
-          <tr><td>GPT-4o</td><td>6</td><td class="gs">71.72</td><td>83.89</td><td class="j">60.17</td><td class="gs">55.83</td><td>89.41</td><td class="j">49.92</td><td class="gs">63.81</td><td>86.30</td><td class="j">55.07</td></tr>
-          <tr><td>Gemini-3-flash</td><td>8</td><td class="gs b1">77.59</td><td>78.89</td><td class="j">61.21</td><td class="gs b1">62.43</td><td>70.19</td><td class="j">43.82</td><td class="gs b1">70.04</td><td>75.03</td><td class="j">52.55</td></tr>
-          <tr><td>GPT-5</td><td>2</td><td class="gs">70.86</td><td>91.73</td><td class="j">65.00</td><td class="gs">57.04</td><td>95.43</td><td class="j">54.43</td><td class="gs">63.98</td><td>93.37</td><td class="j">59.74</td></tr>
-          <tr><td>GPT-5.4</td><td>1</td><td class="gs">70.52</td><td class="b1">99.02</td><td class="j b1">69.83</td><td class="gs">59.30</td><td class="b1">96.48</td><td class="j b1">57.21</td><td class="gs">64.94</td><td class="b1">97.87</td><td class="j b1">63.56</td></tr>
-          <tr class="grp"><td colspan="11">Open-source models</td></tr>
-          <tr><td>LLaVA-NeXT-Mistral-7B</td><td>17</td><td class="gs">42.07</td><td>39.34</td><td class="j">16.55</td><td class="gs">29.04</td><td>29.94</td><td class="j">8.69</td><td class="gs">35.58</td><td>35.52</td><td class="j">12.64</td></tr>
-          <tr><td>GLM-4.1V-9B-Base</td><td>14</td><td class="gs">56.38</td><td>87.46</td><td class="j">49.31</td><td class="gs">42.78</td><td>79.10</td><td class="j">33.84</td><td class="gs">49.61</td><td>83.89</td><td class="j">41.62</td></tr>
-          <tr><td>GLM-4.1V-9B-Thinking</td><td>11</td><td class="gs">52.41</td><td>92.11</td><td class="j">48.27</td><td class="gs">45.04</td><td>90.73</td><td class="j">40.86</td><td class="gs">48.74</td><td>91.47</td><td class="j">44.58</td></tr>
-          <tr><td>InternVL3.5-8B</td><td>12</td><td class="gs">56.90</td><td>90.00</td><td class="j">51.21</td><td class="gs">45.39</td><td>79.69</td><td class="j">36.17</td><td class="gs">51.17</td><td>85.45</td><td class="j">43.72</td></tr>
-          <tr><td>InternVL3.5-8B<sup>‡</sup></td><td>15</td><td class="gs">49.48</td><td>82.58</td><td class="j">40.86</td><td class="gs">42.26</td><td>85.60</td><td class="j">36.17</td><td class="gs">45.89</td><td>83.96</td><td class="j">38.53</td></tr>
-          <tr><td>Qwen3-VL-8B-Instruct</td><td>10</td><td class="gs">58.10</td><td>94.96</td><td class="j">55.17</td><td class="gs">48.35</td><td>90.65</td><td class="j">43.83</td><td class="gs">53.25</td><td>93.01</td><td class="j">49.53</td></tr>
-          <tr><td>Qwen3-VL-8B-Thinking</td><td>7</td><td class="gs">67.41</td><td>91.05</td><td class="j">61.38</td><td class="gs">49.57</td><td>91.23</td><td class="j">45.22</td><td class="gs">58.53</td><td>91.12</td><td class="j">53.33</td></tr>
-          <tr><td>Ovis2.5-9B</td><td>16</td><td class="gs">66.21</td><td>65.89</td><td class="j">43.63</td><td class="gs">43.65</td><td>66.14</td><td class="j">28.87</td><td class="gs">54.98</td><td>65.98</td><td class="j">36.28</td></tr>
-          <tr><td>MiniCPM-V 4.5</td><td>3</td><td class="gs b2">68.79</td><td>93.23</td><td class="j">64.13</td><td class="gs b2">57.04</td><td>89.33</td><td class="j b2">50.95</td><td class="gs b2">62.94</td><td>91.47</td><td class="j b2">57.57</td></tr>
-          <tr class="sep"><td>Qwen2.5-VL-3B-Instruct</td><td>18</td><td class="gs">57.93</td><td>13.99</td><td class="j">8.10</td><td class="gs">44.70</td><td>12.06</td><td class="j">5.39</td><td class="gs">51.34</td><td>13.15</td><td class="j">6.75</td></tr>
-          <tr><td>Qwen2.5-VL-7B-Instruct</td><td>13</td><td class="gs">61.03</td><td>81.36</td><td class="j">49.65</td><td class="gs">45.39</td><td>76.63</td><td class="j">34.78</td><td class="gs">53.25</td><td>79.35</td><td class="j">42.25</td></tr>
-          <tr><td>Qwen2.5-VL-32B-Instruct</td><td>4</td><td class="gs">66.38</td><td>95.58</td><td class="j">63.45</td><td class="gs">53.22</td><td class="b2">94.12</td><td class="j">50.09</td><td class="gs">59.83</td><td class="b2">94.93</td><td class="j">56.80</td></tr>
-          <tr><td>Qwen2.5-VL-72B-Instruct</td><td>5</td><td class="gs">68.10</td><td class="b2">95.70</td><td class="j b2">65.17</td><td class="gs">51.13</td><td>92.52</td><td class="j">47.31</td><td class="gs">59.65</td><td>94.34</td><td class="j">56.27</td></tr>
+          <tr><td><span class="nb">GPT-4o-mini</span></td><td>9</td><td class="gs">63.10</td><td>93.99</td><td class="j">59.31</td><td class="gs">48.35</td><td>87.05</td><td class="j">42.09</td><td class="gs">55.76</td><td>90.99</td><td class="j">50.74</td></tr>
+          <tr><td><span class="nb">GPT-4o</span></td><td>6</td><td class="gs">71.72</td><td>83.89</td><td class="j">60.17</td><td class="gs">55.83</td><td>89.41</td><td class="j">49.92</td><td class="gs">63.81</td><td>86.30</td><td class="j">55.07</td></tr>
+          <tr><td><span class="nb">Gemini-3-flash</span></td><td>8</td><td class="gs b1">77.59</td><td>78.89</td><td class="j">61.21</td><td class="gs b1">62.43</td><td>70.19</td><td class="j">43.82</td><td class="gs b1">70.04</td><td>75.03</td><td class="j">52.55</td></tr>
+          <tr><td><span class="nb">GPT-5</span></td><td>2</td><td class="gs">70.86</td><td>91.73</td><td class="j">65.00</td><td class="gs">57.04</td><td>95.43</td><td class="j">54.43</td><td class="gs">63.98</td><td>93.37</td><td class="j">59.74</td></tr>
+          <tr><td><span class="nb">GPT-5.4</span></td><td>1</td><td class="gs">70.52</td><td class="b1">99.02</td><td class="j b1">69.83</td><td class="gs">59.30</td><td class="b1">96.48</td><td class="j b1">57.21</td><td class="gs">64.94</td><td class="b1">97.87</td><td class="j b1">63.56</td></tr>
+          <tr class="grp"><td colspan="11"><span class="nb">Open-source</span> models</td></tr>
+          <tr><td><span class="nb">LLaVA-NeXT-Mistral-7B</span></td><td>17</td><td class="gs">42.07</td><td>39.34</td><td class="j">16.55</td><td class="gs">29.04</td><td>29.94</td><td class="j">8.69</td><td class="gs">35.58</td><td>35.52</td><td class="j">12.64</td></tr>
+          <tr><td><span class="nb">GLM-4.1V-9B-Base</span></td><td>14</td><td class="gs">56.38</td><td>87.46</td><td class="j">49.31</td><td class="gs">42.78</td><td>79.10</td><td class="j">33.84</td><td class="gs">49.61</td><td>83.89</td><td class="j">41.62</td></tr>
+          <tr><td><span class="nb">GLM-4.1V-9B-Thinking</span></td><td>11</td><td class="gs">52.41</td><td>92.11</td><td class="j">48.27</td><td class="gs">45.04</td><td>90.73</td><td class="j">40.86</td><td class="gs">48.74</td><td>91.47</td><td class="j">44.58</td></tr>
+          <tr><td><span class="nb">InternVL3.5-8B</span></td><td>12</td><td class="gs">56.90</td><td>90.00</td><td class="j">51.21</td><td class="gs">45.39</td><td>79.69</td><td class="j">36.17</td><td class="gs">51.17</td><td>85.45</td><td class="j">43.72</td></tr>
+          <tr><td><span class="nb">InternVL3.5-8B</span><sup>‡</sup></td><td>15</td><td class="gs">49.48</td><td>82.58</td><td class="j">40.86</td><td class="gs">42.26</td><td>85.60</td><td class="j">36.17</td><td class="gs">45.89</td><td>83.96</td><td class="j">38.53</td></tr>
+          <tr><td><span class="nb">Qwen3-VL-8B-Instruct</span></td><td>10</td><td class="gs">58.10</td><td>94.96</td><td class="j">55.17</td><td class="gs">48.35</td><td>90.65</td><td class="j">43.83</td><td class="gs">53.25</td><td>93.01</td><td class="j">49.53</td></tr>
+          <tr><td><span class="nb">Qwen3-VL-8B-Thinking</span></td><td>7</td><td class="gs">67.41</td><td>91.05</td><td class="j">61.38</td><td class="gs">49.57</td><td>91.23</td><td class="j">45.22</td><td class="gs">58.53</td><td>91.12</td><td class="j">53.33</td></tr>
+          <tr><td><span class="nb">Ovis2.5-9B</span></td><td>16</td><td class="gs">66.21</td><td>65.89</td><td class="j">43.63</td><td class="gs">43.65</td><td>66.14</td><td class="j">28.87</td><td class="gs">54.98</td><td>65.98</td><td class="j">36.28</td></tr>
+          <tr><td><span class="nb">MiniCPM-V</span> 4.5</td><td>3</td><td class="gs b2">68.79</td><td>93.23</td><td class="j">64.13</td><td class="gs b2">57.04</td><td>89.33</td><td class="j b2">50.95</td><td class="gs b2">62.94</td><td>91.47</td><td class="j b2">57.57</td></tr>
+          <tr class="sep"><td><span class="nb">Qwen2.5-VL-3B-Instruct</span></td><td>18</td><td class="gs">57.93</td><td>13.99</td><td class="j">8.10</td><td class="gs">44.70</td><td>12.06</td><td class="j">5.39</td><td class="gs">51.34</td><td>13.15</td><td class="j">6.75</td></tr>
+          <tr><td><span class="nb">Qwen2.5-VL-7B-Instruct</span></td><td>13</td><td class="gs">61.03</td><td>81.36</td><td class="j">49.65</td><td class="gs">45.39</td><td>76.63</td><td class="j">34.78</td><td class="gs">53.25</td><td>79.35</td><td class="j">42.25</td></tr>
+          <tr><td><span class="nb">Qwen2.5-VL-32B-Instruct</span></td><td>4</td><td class="gs">66.38</td><td>95.58</td><td class="j">63.45</td><td class="gs">53.22</td><td class="b2">94.12</td><td class="j">50.09</td><td class="gs">59.83</td><td class="b2">94.93</td><td class="j">56.80</td></tr>
+          <tr><td><span class="nb">Qwen2.5-VL-72B-Instruct</span></td><td>5</td><td class="gs">68.10</td><td class="b2">95.70</td><td class="j b2">65.17</td><td class="gs">51.13</td><td>92.52</td><td class="j">47.31</td><td class="gs">59.65</td><td>94.34</td><td class="j">56.27</td></tr>
         </tbody>
       </table>
     </div>
     <p class="figcap">Results are reported as percentages, with models ranked by the overall joint accuracy.
-      The best results among all models and within open-source models are highlighted in
+      The best results among all models and within <span class="nb">open-source</span> models are highlighted in
       <span class="key b1">red</span> and <span class="key b2">light red</span>, respectively.
-      <sup>†</sup>Description-based test setting. <sup>‡</sup>Thinking mode enabled.</p>
+      <sup>†</sup><span class="nb">Description-based</span> test setting. <sup>‡</sup>Thinking mode enabled.</p>
+    </div>
 
     <h2 class="subh">What makes OOV difficult?</h2>
     <p class="lead wide" style="margin-bottom:18px">We analyze the responses of six representative models from different
       performance tiers and categorize the errors into two primary types.</p>
     <div class="fig4">
       <figure>
-        <img src="assets/figures/error_breakdown.png" alt="Breakdown of error cases across models" loading="lazy" decoding="async">
-        <figcaption class="figcap"><b>Left:</b> Breakdown of error cases across models.</figcaption>
+        <img src="assets/figures/error_breakdown.png" width="2144" height="963" alt="Breakdown of error cases across models" loading="lazy" decoding="async">
+        <figcaption class="figcap"><b class="lr">Left: </b>Breakdown of error cases across models.</figcaption>
       </figure>
       <figure>
-        <img src="assets/figures/example_case.jpg" alt="An example contextual test case with model answers" loading="lazy" decoding="async">
-        <figcaption class="figcap"><b>Right:</b> An example test case. Baseline MLLMs misinterpret the scene, while fine-tuned models correctly infer the unseen activity.</figcaption>
+        <img src="assets/figures/example_case.jpg" width="1413" height="518" alt="An example contextual test case with model answers" loading="lazy" decoding="async">
+        <figcaption class="figcap"><b class="lr">Right: </b>An example test case. Baseline MLLMs misinterpret the scene, while <span class="nb">fine-tuned</span> models correctly infer the unseen activity.</figcaption>
       </figure>
     </div>
     <div class="two" style="margin-top:22px">
@@ -582,11 +623,12 @@
           <b class="err e-lo">logic errors</b> where final selections contradict the model's own preceding analysis.</p></div>
     </div>
 
-    <h2 class="subh">OpenView-Dataset guides MLLMs with consistent improvements</h2>
-    <p class="lead wide" style="margin-bottom:14px">We fine-tune four open-source MLLMs on OpenView-Dataset. Supervised
-      fine-tuning yields substantial gains across all models; notably, the overall joint accuracy of
-      LLaVA-NeXT-Mistral-7B increases from 12.64% to 54.63%. After fine-tuning, Qwen3-VL-8B-Instruct achieves the
-      strongest overall OOV performance among open-source models.</p>
+    <h2 class="subh"><span class="nb">OpenView-Dataset</span> guides MLLMs with consistent improvements</h2>
+    <p class="lead wide" style="margin-bottom:14px">We <span class="nb">fine-tune</span> four <span class="nb">open-source</span> MLLMs on <span class="nb">OpenView-Dataset.</span> Supervised
+      <span class="nb">fine-tuning</span> yields substantial gains across all models; notably, the overall joint accuracy of
+      <span class="nb">LLaVA-NeXT-Mistral-7B</span> increases from 12.64% to 54.63%. After <span class="nb">fine-tuning</span>, <span class="nb">Qwen3-VL-8B-Instruct</span> achieves the
+      strongest overall OOV performance among <span class="nb">open-source</span> models.</p>
+    <div class="desk">
     <div class="tblwrap">
       <table class="t1 t2">
         <thead>
@@ -597,38 +639,41 @@
             <th class="gs">Choice</th><th>Rationale</th><th>Joint</th><th>% gain</th></tr>
         </thead>
         <tbody>
-          <tr><td>LLaVA-NeXT-Mistral-7B</td><td class="gs">42.07</td><td>39.34</td><td>16.55</td><td class="gs">29.04</td><td>29.94</td><td>8.69</td><td class="gs">35.58</td><td>35.52</td><td>12.64</td><td rowspan="2" class="up">↑ 332%</td></tr>
-          <tr><td>+ OpenView-Dataset</td><td class="gs">71.55</td><td>90.84</td><td>65.00</td><td class="gs">49.57</td><td>89.12</td><td>44.18</td><td class="gs bl">60.61</td><td class="bl">90.14</td><td class="bl"><b>54.63</b></td></tr>
-          <tr class="sep"><td>InternVL3.5-8B</td><td class="gs">56.90</td><td>90.00</td><td>51.21</td><td class="gs">45.39</td><td>79.69</td><td>36.17</td><td class="gs">51.17</td><td>85.45</td><td>43.72</td><td rowspan="2" class="up">↑ 18%</td></tr>
-          <tr><td>+ OpenView-Dataset</td><td class="gs">66.03</td><td>90.86</td><td>59.99</td><td class="gs">48.00</td><td>89.13</td><td>42.78</td><td class="gs bl">57.06</td><td class="bl">90.14</td><td class="bl"><b>51.43</b></td></tr>
-          <tr class="sep"><td>Qwen2.5-VL-7B-Instruct</td><td class="gs">61.03</td><td>81.36</td><td>49.65</td><td class="gs">45.39</td><td>76.63</td><td>34.78</td><td class="gs">53.25</td><td>79.35</td><td>42.25</td><td rowspan="2" class="up">↑ 39%</td></tr>
-          <tr><td>+ OpenView-Dataset</td><td class="gs">72.76</td><td>93.36</td><td>67.93</td><td class="gs">56.00</td><td>87.89</td><td>49.22</td><td class="gs bl">64.42</td><td class="bl">90.99</td><td class="bl"><b>58.62</b></td></tr>
-          <tr class="sep"><td>Qwen3-VL-8B-Instruct</td><td class="gs">58.10</td><td>94.96</td><td>55.17</td><td class="gs">48.35</td><td>90.65</td><td>43.83</td><td class="gs">53.25</td><td>93.01</td><td>49.53</td><td rowspan="2" class="up">↑ 24%</td></tr>
-          <tr><td>+ OpenView-Dataset</td><td class="gs">77.07</td><td>93.29</td><td>71.90</td><td class="gs">57.22</td><td>89.36</td><td>51.13</td><td class="gs bl">67.19</td><td class="gy">91.62</td><td class="bl"><b>61.56</b></td></tr>
+          <tr><td><span class="nb">LLaVA-NeXT-Mistral-7B</span></td><td class="gs">42.07</td><td>39.34</td><td>16.55</td><td class="gs">29.04</td><td>29.94</td><td>8.69</td><td class="gs">35.58</td><td>35.52</td><td>12.64</td><td rowspan="2" class="up">↑ 332%</td></tr>
+          <tr><td>+ <span class="nb">OpenView-Dataset</span></td><td class="gs">71.55</td><td>90.84</td><td>65.00</td><td class="gs">49.57</td><td>89.12</td><td>44.18</td><td class="gs bl">60.61</td><td class="bl">90.14</td><td class="bl"><b>54.63</b></td></tr>
+          <tr class="sep"><td><span class="nb">InternVL3.5-8B</span></td><td class="gs">56.90</td><td>90.00</td><td>51.21</td><td class="gs">45.39</td><td>79.69</td><td>36.17</td><td class="gs">51.17</td><td>85.45</td><td>43.72</td><td rowspan="2" class="up">↑ 18%</td></tr>
+          <tr><td>+ <span class="nb">OpenView-Dataset</span></td><td class="gs">66.03</td><td>90.86</td><td>59.99</td><td class="gs">48.00</td><td>89.13</td><td>42.78</td><td class="gs bl">57.06</td><td class="bl">90.14</td><td class="bl"><b>51.43</b></td></tr>
+          <tr class="sep"><td><span class="nb">Qwen2.5-VL-7B-Instruct</span></td><td class="gs">61.03</td><td>81.36</td><td>49.65</td><td class="gs">45.39</td><td>76.63</td><td>34.78</td><td class="gs">53.25</td><td>79.35</td><td>42.25</td><td rowspan="2" class="up">↑ 39%</td></tr>
+          <tr><td>+ <span class="nb">OpenView-Dataset</span></td><td class="gs">72.76</td><td>93.36</td><td>67.93</td><td class="gs">56.00</td><td>87.89</td><td>49.22</td><td class="gs bl">64.42</td><td class="bl">90.99</td><td class="bl"><b>58.62</b></td></tr>
+          <tr class="sep"><td><span class="nb">Qwen3-VL-8B-Instruct</span></td><td class="gs">58.10</td><td>94.96</td><td>55.17</td><td class="gs">48.35</td><td>90.65</td><td>43.83</td><td class="gs">53.25</td><td>93.01</td><td>49.53</td><td rowspan="2" class="up">↑ 24%</td></tr>
+          <tr><td>+ <span class="nb">OpenView-Dataset</span></td><td class="gs">77.07</td><td>93.29</td><td>71.90</td><td class="gs">57.22</td><td>89.36</td><td>51.13</td><td class="gs bl">67.19</td><td class="gy">91.62</td><td class="bl"><b>61.56</b></td></tr>
         </tbody>
       </table>
     </div>
     <p class="figcap">The final column reports the relative improvement in overall joint accuracy. Gains are highlighted
       in <span class="key bl">blue</span> and minor rationale drops in <span class="key gy">gray</span>.</p>
+    </div>
 
-    <h2 class="subh">Cross-paradigm generalization to MindCube</h2>
-    <p class="lead wide" style="margin-bottom:14px">Training on single-view plausibility comparison also improves multi-view 3D
-      spatial reasoning on MindCube, indicating that the visual reasoning skills induced by OpenView-Dataset are
+    <h2 class="subh"><span class="nb">Cross-paradigm</span> generalization to MindCube</h2>
+    <p class="lead wide" style="margin-bottom:14px">Training on <span class="nb">single-view</span> plausibility comparison also improves <span class="nb">multi-view</span> 3D
+      spatial reasoning on MindCube, indicating that the visual reasoning skills induced by <span class="nb">OpenView-Dataset</span> are
       transferable beyond its training paradigm.</p>
+    <div class="desk" data-w="620" style="margin:0 auto">
     <div class="tblwrap" style="max-width:620px;margin:0 auto">
           <table class="tsm">
             <thead><tr><th>Model</th><th>Overall</th><th>Rotation</th><th>Among</th><th>Around</th></tr></thead>
             <tbody>
-              <tr><td>Qwen2.5-VL-7B-Instruct</td><td>31.02</td><td>37.28</td><td>31.06</td><td>27.02</td></tr>
-              <tr><td>+ OpenView-Dataset</td><td>37.73</td><td>39.50</td><td>38.65</td><td>27.72</td></tr>
+              <tr><td><span class="nb">Qwen2.5-VL-7B-Instruct</span></td><td>31.02</td><td>37.28</td><td>31.06</td><td>27.02</td></tr>
+              <tr><td>+ <span class="nb">OpenView-Dataset</span></td><td>37.73</td><td>39.50</td><td>38.65</td><td>27.72</td></tr>
               <tr class="dl"><td>Δ</td><td>+6.71</td><td>+2.22</td><td>+7.59</td><td>+0.70</td></tr>
-              <tr class="sep"><td>Qwen3-VL-8B-Instruct</td><td>29.23</td><td>35.25</td><td>29.48</td><td>23.27</td></tr>
-              <tr><td>+ OpenView-Dataset</td><td>41.50</td><td>35.62</td><td>43.05</td><td>29.86</td></tr>
+              <tr class="sep"><td><span class="nb">Qwen3-VL-8B-Instruct</span></td><td>29.23</td><td>35.25</td><td>29.48</td><td>23.27</td></tr>
+              <tr><td>+ <span class="nb">OpenView-Dataset</span></td><td>41.50</td><td>35.62</td><td>43.05</td><td>29.86</td></tr>
               <tr class="dl"><td>Δ</td><td>+12.27</td><td>+0.37</td><td>+13.57</td><td>+6.59</td></tr>
             </tbody>
           </table>
     </div>
-    <p class="figcap">Performance on the MindCube benchmark. Fine-tuning on OpenView-Dataset improves performance across all question types.</p>
+    <p class="figcap">Performance on the MindCube benchmark. <span class="nb">Fine-tuning</span> on <span class="nb">OpenView-Dataset</span> improves performance across all question types.</p>
+    </div>
   </div>
 </section>
 
@@ -637,20 +682,20 @@
   <div class="wrap">
     <div class="kicker">Application</div>
     <h2>Informative descriptions for panorama outpainting</h2>
-    <p class="lead wide">We prompt Qwen3-VL-8B-Instruct and its fine-tuned variant to describe the conditioned image and
+    <p class="lead wide">We prompt <span class="nb">Qwen3-VL-8B-Instruct</span> and its <span class="nb">fine-tuned</span> variant to describe the conditioned image and
       iteratively infer adjacent views by rotating 45° to the right, forming a closed viewing loop. The resulting
-      multi-view descriptions condition image&amp;text-conditioned panorama generation with MVDiffusion.
+      <span class="nb">multi-view</span> descriptions condition image&amp;<span class="nb">text-conditioned</span> panorama generation with MVDiffusion.
       Drag the slider to compare the two.</p>
     <div class="cmp-tabs" id="cmpTabs"></div>
     <div class="cmp" id="cmp">
-      <img id="cmpBase" src="" alt="Outpainting by base model">
+      <img id="cmpBase" src="" alt="Outpainting by base model" width="2000" height="472">
       <div class="top" id="cmpTop"><img id="cmpFt" src="" alt="Outpainting by fine-tuned model"></div>
       <div class="bar" id="cmpBar"></div>
       <div class="knob" id="cmpKnob">⇔</div>
-      <div class="lab l">+ OpenView-Dataset</div>
+      <div class="lab l">+ <span class="nb">OpenView-Dataset</span></div>
       <div class="lab r">Base model</div>
     </div>
-    <p class="figcap">The base model often repeats references to objects from the conditioned view, whereas the fine-tuned
+    <p class="figcap">The base model often repeats references to objects from the conditioned view, whereas the <span class="nb">fine-tuned</span>
       model produces more informative and spatially coherent descriptions by introducing plausible unseen objects,
       resulting in more complete scene interpretations.</p>
   </div>
@@ -660,19 +705,19 @@
 <section id="bibtex">
   <div class="wrap narrow">
     <h2 style="margin-bottom:16px">BibTeX</h2>
-    <p class="lead">If you find OpenView useful or relevant to your research, please consider citing our paper 😊</p>
-    <pre class="bib"><button class="copybtn" onclick="copyBib(this)">Copy</button><code id="bibcode">@article{chen2025openview,
+    <p class="lead">If you find OpenView useful or relevant to your research, please consider citing <span class="nb">our paper</span> 😊</p>
+    <div class="bibbox"><button class="copybtn" onclick="copyBib(this)">Copy</button><pre class="bib"><code id="bibcode">@article{chen2025openview,
   title={OpenView: Empowering MLLMs with Out-of-view VQA},
   author={Chen, Qixiang and Zhang, Cheng and Fu, Chi-Wing and Ye, Jingwen and Cai, Jianfei},
   journal={arXiv preprint arXiv:2512.18563},
   year={2025}
-}</code></pre>
+}</code></pre></div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    Project page for <i>OpenView: Empowering MLLMs with Out-of-view VQA</i> (NeurIPS 2026).<br>
+    Project page for <i>OpenView: Empowering MLLMs with <span class="nb">Out-of-view</span> VQA</i> (NeurIPS 2026).<br>
     Panorama examples are shown for illustration only.
   </div>
 </footer>
@@ -775,7 +820,7 @@ const glv = (()=>{
            yaw:gl.getUniformLocation(pr,"yaw"),pit:gl.getUniformLocation(pr,"pit")};
   let tex=null, ready=false, gen=0;
   function load(url, cb){
-    ready=false; const my=++gen; const im=new Image();
+    ready=false; const my=++gen; const im=new Image(); im.fetchPriority="high";
     im.onload=()=>{ if(my!==gen) return;
       if(!tex) tex=gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D,tex);
@@ -866,20 +911,32 @@ function openStage(){
 /* 拖拽与滚轮 */
 (()=>{
   const c=document.getElementById("qzCanvas");
-  let drag=null;
+  // pointers: one finger / mouse drag rotates, two fingers pinch the field of view;
+  // a quick double tap re-centres (dblclick is unreliable on touch screens).
+  const pts=new Map(); let lock=null, pinch0=null;
+  const k=()=>vw.fovx/Math.max(240,c.clientWidth);   // drag one canvas width = one field of view
   c.addEventListener("pointerdown",e=>{ if(!vw.free) return;
-    drag={x:e.clientX,y:e.clientY}; c.setPointerCapture(e.pointerId); });
-  c.addEventListener("pointermove",e=>{ if(!drag) return;
-    const k=0.12*vw.fovx/90;
-    vw.yaw-=(e.clientX-drag.x)*k;
-    vw.pit=Math.max(-85,Math.min(85,vw.pit+(e.clientY-drag.y)*k));
-    drag={x:e.clientX,y:e.clientY}; });
-  c.addEventListener("pointerup",()=>drag=null);
-  c.addEventListener("pointercancel",()=>drag=null);
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY}); c.setPointerCapture(e.pointerId);
+    lock = "rot";
+    if(pts.size===2){ const [a,b]=[...pts.values()]; pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),f:vw.fovx}; lock="pinch"; } });
+  c.addEventListener("pointermove",e=>{ const p=pts.get(e.pointerId); if(!p) return;
+    const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY;
+    if(lock==="pinch"){ if(pts.size<2) return; const [a,b]=[...pts.values()];
+      vw.fovx=Math.max(40,Math.min(120,pinch0.f*pinch0.d/Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)))); return; }
+    vw.yaw-=dx*k(); vw.pit=Math.max(-85,Math.min(85,vw.pit+dy*k())); });
+  let lastTap=0;
+  const end=e=>{ const p=pts.get(e.pointerId); pts.delete(e.pointerId);
+    if(p && e.type==="pointerup" && e.pointerType!=="mouse" && lock!=="pinch" &&
+       Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<10){
+      const now=performance.now(); if(now-lastTap<320){ recenter(); lastTap=0; } else lastTap=now; }
+    if(pts.size===0){ lock=null; pinch0=null; } };
+  c.addEventListener("pointerup",end);
+  c.addEventListener("pointercancel",end);
   c.addEventListener("wheel",e=>{ if(!vw.free) return; e.preventDefault();
     vw.fovx=Math.max(40,Math.min(120,vw.fovx*(1+e.deltaY*0.0012))); },{passive:false});
   // 双击: 平滑回到原裁剪视角(方向 + 原始 FoV), yaw 走最短路径
-  c.addEventListener("dblclick",()=>{
+  c.addEventListener("dblclick",()=>recenter());
+  function recenter(){
     if(!vw.free) return;
     const q=QUIZ[cur];
     const y0=vw.yaw, p0=vw.pit, f0=vw.fovx;
@@ -892,13 +949,52 @@ function openStage(){
       vw.yaw=y0+(yT-y0)*e; vw.pit=p0+(pT-p0)*e; vw.fovx=f0+(fT-f0)*e;
       if(t<1) requestAnimationFrame(step);
     })(t0);
-  });
+  }
 })();
 // 窗口尺寸变化: 已展开的画布跟随新的终态
-window.addEventListener("resize", ()=>{ if(vw.free) placeCanvas(stageRects().r1, 12); });
+/* 只在"真的"布局宽度变化(旋转屏幕/改窗口)时重排. iOS 在缩放到最大/最小再继续捏时会短暂改变布局视口,
+   触发 resize; 若此时重排, 缩放区块高度会突变, 页面一下子跳出好几屏. 所以: 缩放中(scale≠1)不处理, 并做防抖. */
+function isZoomed(){ const vv=window.visualViewport; return !!vv && Math.abs(vv.scale-1)>0.01; }
+function onLayoutResize(cb){
+  let w0=document.documentElement.clientWidth, t=null;
+  addEventListener("resize",()=>{
+    clearTimeout(t);
+    t=setTimeout(()=>{
+      const vv=window.visualViewport;
+      if(vv && Math.abs(vv.scale-1)>0.01) return;          // pinch-zoomed: layout must not change
+      const w=document.documentElement.clientWidth;
+      if(w===w0) return;
+      w0=w; cb();
+    },250);
+  });
+}
+onLayoutResize(()=>{ if(vw.free) placeCanvas(stageRects().r1, 12); });
 /* 渲染循环 */
 (function loop(){ if(glv) glv.draw(vw.yaw,vw.pit,vw.fovx); requestAnimationFrame(loop); })();
 
+/* 槽位尺寸: 由当前容器宽度决定. 切题时和窗口尺寸变化(答题前)时都重新计算 ——
+   某些预览环境(如编辑器内嵌浏览器)首帧宽度还很小, 只在加载时算一次会让第一题的槽位/画布几乎不可见 */
+function sizeSlot(q){
+  const wrapW = document.querySelector("#quiz .wrap").clientWidth - 44;
+  // 上限同时受"卡片(520) + 列间隙(30)"约束, 避免宽幅槽位挤到题目卡; 窄屏单列时只受容器宽度约束
+  let w0 = window.innerWidth <= 760
+    ? Math.round(Math.min(wrapW, 430, 520*q.ar))
+    : Math.round(Math.min(430, wrapW - 550, Math.max(250, wrapW*0.42), 520*q.ar));
+  w0 = Math.max(160, w0);
+  const left = document.getElementById("qzLeft"), slot = document.getElementById("qzSlot");
+  slot.style.transition = left.style.transition = "none";
+  left.style.width = w0 + "px";
+  slot.style.width = w0 + "px";
+  slot.style.height = Math.round(w0/q.ar) + "px";
+  void slot.offsetWidth;
+  slot.style.transition = left.style.transition = "";
+}
+onLayoutResize(()=>{
+  if(vw.answered) return;                       // 答题后由展开逻辑负责
+  sizeSlot(QUIZ[cur]);
+  const c=document.getElementById("qzCanvas");
+  if(c.classList.contains("on")) placeCanvas(stageRects().r0, 12);
+});
 function loadQuiz(i){
   cur = i;
   const q = QUIZ[i];
@@ -923,20 +1019,10 @@ function loadQuiz(i){
     box.appendChild(d);
   });
   // 槽位尺寸立即布置(决定舞台高度); 左列宽度固定, 避免 hint 文字撑宽挤压题目卡
-  const wrapW = document.querySelector("#quiz .wrap").clientWidth - 44;
-  // 上限同时受"卡片(520) + 列间隙(30)"约束, 避免宽幅槽位挤到题目卡
-  // 窄屏单列布局时槽位只受容器宽度约束
-  const w0 = window.innerWidth <= 760
-    ? Math.round(Math.min(wrapW, 430, 520*q.ar))
-    : Math.round(Math.min(430, wrapW - 550, Math.max(250, wrapW*0.42), 520*q.ar));
-  document.getElementById("qzLeft").style.width = w0 + "px";
   const slot = document.getElementById("qzSlot");
-  slot.style.transition = document.getElementById("qzLeft").style.transition = "none";
-  slot.style.width = w0 + "px";
-  slot.style.height = Math.round(w0/q.ar) + "px";
-  void slot.offsetWidth;
-  slot.style.transition = document.getElementById("qzLeft").style.transition = "";
-  slot.style.background = "";
+  sizeSlot(q);
+  // 占位: 纹理加载期间先显示静态裁剪图, 画布就绪后覆盖 (首屏网络繁忙时不会出现空白)
+  slot.style.background = `url(assets/quiz/${q.id}/view.jpg) center/cover`;
   // 切题: 卡片立即(无动画)回到初始位置
   const card = document.getElementById("qaCard");
   card.style.transition = "none";
@@ -1030,10 +1116,17 @@ function dragTo(clientX){
   setPos((clientX-r.left)/r.width);
 }
 let dragging = false;
-cmp.addEventListener("pointerdown", e=>{dragging=true; dragTo(e.clientX); cmp.setPointerCapture(e.pointerId);});
-cmp.addEventListener("pointermove", e=>{if(dragging) dragTo(e.clientX);});
-cmp.addEventListener("pointerup", ()=>dragging=false);
-window.addEventListener("resize", ()=>setPos(pos));
+// any one-finger drag on the image moves the slider (no scroll detection); a second finger cancels the drag
+// so the browser can pinch-zoom (touch-action: pinch-zoom)
+let cmpTouches=0;
+cmp.addEventListener("pointerdown", e=>{
+  if(e.pointerType!=="mouse" && ++cmpTouches>1){ dragging=false; return; }
+  dragging=true; dragTo(e.clientX); cmp.setPointerCapture(e.pointerId); });
+cmp.addEventListener("pointermove", e=>{ if(dragging) dragTo(e.clientX); });
+const cmpEnd=e=>{ if(e.pointerType!=="mouse") cmpTouches=Math.max(0,cmpTouches-1); dragging=false; };
+cmp.addEventListener("pointerup", cmpEnd);
+cmp.addEventListener("pointercancel", cmpEnd);
+onLayoutResize(()=>setPos(pos));
 document.getElementById("cmpBase").onload = ()=>setPos(.5);
 
 /* ---------------- BibTeX ---------------- */
@@ -1042,6 +1135,67 @@ function copyBib(btn){
     btn.textContent = "Copied!"; setTimeout(()=>btn.textContent="Copy", 1500);
   });
 }
+
+/* 手机: .desk 区块保持桌面排版, 整体等比缩小 (双指可放大看细节) */
+(function(){
+  const DESK=956;
+  // Scale with a transform (works the same in every mobile browser; CSS zoom behaves
+  // differently in Safari / in-app browsers). The outer .desk keeps the scaled height and
+  // clips the unscaled layout box so nothing can widen the page.
+  let pending=false;
+  function fit(){
+    // never change block heights while the page is pinch-zoomed (iOS reports transient widths
+    // then); re-run once the zoom is back to 1
+    if(isZoomed()){ pending=true; return; }
+    pending=false;
+    document.querySelectorAll(".desk").forEach(el=>{
+      let inner=el.firstElementChild;
+      if(!inner||!inner.classList.contains("desk-in")){
+        inner=document.createElement("div"); inner.className="desk-in";
+        while(el.firstChild) inner.appendChild(el.firstChild);
+        el.appendChild(inner);
+      }
+      const cs=getComputedStyle(el.parentElement);
+      const avail=el.parentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+      let W=+el.dataset.w||DESK;
+      inner.style.transform=""; inner.style.width=""; el.style.height=""; el.style.width="";
+      if(avail>=W) return;
+      inner.style.width=W+"px";
+      inner.querySelectorAll("table").forEach(t=>{ W=Math.max(W,t.offsetWidth); });
+      W=Math.max(W,inner.scrollWidth);
+      inner.style.width=W+"px";
+      const z=avail/W;
+      inner.style.transform="scale("+z+")";
+      el.style.width=avail+"px";
+      el.style.height=Math.ceil(inner.offsetHeight*z)+"px";
+    });
+  }
+  fit(); onLayoutResize(fit);
+  addEventListener("load",fit);                                   // again once fonts/images are in
+  // images carry width/height, so their space is reserved before they load: no re-fit on image load
+  if(window.visualViewport){ let t=null; visualViewport.addEventListener("resize",()=>{ clearTimeout(t);
+    t=setTimeout(()=>{ if(pending && !isZoomed()) fit(); },300); }); }
+})();
+
+/* 导航: 高亮当前所在 section; 手机上把当前链接滚到可见位置 */
+(function(){
+  const nav=document.querySelector("nav .inner");
+  const links=[...nav.querySelectorAll('a[href^="#"]:not(.brand)')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  let cur=null;
+  function update(){
+    const y=scrollY+innerHeight*0.3;
+    let act=null;
+    secs.forEach((s,i)=>{ if(s.getBoundingClientRect().top+scrollY<=y) act=links[i]; });
+    if(scrollY+innerHeight>=document.documentElement.scrollHeight-4) act=links[links.length-1];
+    if(act===cur) return;
+    links.forEach(a=>a.classList.toggle("active",a===act)); cur=act;
+    if(act && nav.scrollWidth>nav.clientWidth && !isZoomed())
+      nav.scrollTo({left:act.offsetLeft-(nav.clientWidth-act.offsetWidth)/2,behavior:"smooth"});
+  }
+  addEventListener("scroll",update,{passive:true}); addEventListener("resize",update); update();
+})();
+
 </script>
 </body>
 </html>
